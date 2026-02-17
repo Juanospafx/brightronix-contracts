@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: Brightronix ElectroPlan Contracts
+  version: 0.1.0
+servers:
+  - url: http://localhost:8000
+
+paths:
+  /projects:
+    get:
+      summary: List projects
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, in_progress, closed]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+
+  /projects/{project_id}:
+    get:
+      summary: Get project by id
+      parameters:
+        - in: path
+          name: project_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not Found
+
+  /projects/{project_id}/artifacts:
+    post:
+      summary: Upload artifact related to a project
+      parameters:
+        - in: path
+          name: project_id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtifactUpload"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artifact"
+
+components:
+  schemas:
+    Project:
+      type: object
+      required: [project_id, name, status]
+      properties:
+        project_id:
+          type: string
+          example: "PRJ-2026-0001"
+        name:
+          type: string
+          example: "Residencial La Vega - Tablero Principal"
+        status:
+          type: string
+          enum: [active, in_progress, closed]
+        created_at:
+          type: string
+          format: date-time
+        folder_path:
+          type: string
+          example: "/projects/PRJ-2026-0001"
+
+    ArtifactUpload:
+      type: object
+      required: [type, filename]
+      properties:
+        type:
+          type: string
+          enum: [pdf, report, log, image, spreadsheet, other]
+        filename:
+          type: string
+          example: "panel_schedule_v1.pdf"
+        content_base64:
+          type: string
+          description: Base64 file content (small/medium payloads)
+        url:
+          type: string
+          description: External storage URL (S3/Nextcloud/etc)
+        metadata:
+          type: object
+          additionalProperties: true
+
+    Artifact:
+      type: object
+      required: [artifact_id, project_id, type, filename, created_at]
+      properties:
+        artifact_id:
+          type: string
+          example: "ART-9f2a1c"
+        project_id:
+          type: string
+        type:
+          type: string
+        filename:
+          type: string
+        url:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        metadata:
+          type: object
+          additionalProperties: true
